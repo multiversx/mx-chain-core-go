@@ -32,4 +32,17 @@ message Transaction {
 	bytes                   GuardianSignature  = 15 [(gogoproto.jsontag) = "guardianSignature,omitempty"];
 	bytes                   RelayerAddr        = 16 [(gogoproto.jsontag) = "relayer,omitempty"];
 	bytes                   RelayerSignature   = 17 [(gogoproto.jsontag) = "relayerSignature,omitempty"];
+	AccountAuthentication   Authentication     = 18 [(gogoproto.jsontag) = "authentication,omitempty"];
+}
+
+message AccountAuthentication {
+    uint32 FormatVersion = 1 [(gogoproto.jsontag) = "formatVersion"];
+    uint64 PolicyVersion = 2 [(gogoproto.jsontag) = "policyVersion"];
+    uint32 SchemeID = 3 [(gogoproto.jsontag) = "schemeID"];
+    bytes PublicKey = 4 [(gogoproto.jsontag) = "publicKey"];
+    bytes Signature = 5 [(gogoproto.jsontag) = "signature,omitempty"];
+    uint32 Operation = 6 [(gogoproto.jsontag) = "operation"];
+    uint32 RequestedSchemeID = 7 [(gogoproto.jsontag) = "requestedSchemeID,omitempty"];
+    bytes RequestedPublicKey = 8 [(gogoproto.jsontag) = "requestedPublicKey,omitempty"];
+    bytes PossessionSignature = 9 [(gogoproto.jsontag) = "possessionSignature,omitempty"];
 }

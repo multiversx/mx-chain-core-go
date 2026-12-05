@@ -30,23 +30,24 @@ const _ = proto.GoGoProtoPackageIsVersion3 // please upgrade the proto package
 
 // Transaction holds all the data needed for a value transfer or SC call
 type Transaction struct {
-	Nonce             uint64        `protobuf:"varint,1,opt,name=Nonce,proto3" json:"nonce"`
-	Value             *math_big.Int `protobuf:"bytes,2,opt,name=Value,proto3,casttypewith=math/big.Int;github.com/multiversx/mx-chain-core-go/data.BigIntCaster" json:"value"`
-	RcvAddr           []byte        `protobuf:"bytes,3,opt,name=RcvAddr,proto3" json:"receiver"`
-	RcvUserName       []byte        `protobuf:"bytes,4,opt,name=RcvUserName,proto3" json:"rcvUserName,omitempty"`
-	SndAddr           []byte        `protobuf:"bytes,5,opt,name=SndAddr,proto3" json:"sender"`
-	SndUserName       []byte        `protobuf:"bytes,6,opt,name=SndUserName,proto3" json:"sndUserName,omitempty"`
-	GasPrice          uint64        `protobuf:"varint,7,opt,name=GasPrice,proto3" json:"gasPrice,omitempty"`
-	GasLimit          uint64        `protobuf:"varint,8,opt,name=GasLimit,proto3" json:"gasLimit,omitempty"`
-	Data              []byte        `protobuf:"bytes,9,opt,name=Data,proto3" json:"data,omitempty"`
-	ChainID           []byte        `protobuf:"bytes,10,opt,name=ChainID,proto3" json:"chainID"`
-	Version           uint32        `protobuf:"varint,11,opt,name=Version,proto3" json:"version"`
-	Signature         []byte        `protobuf:"bytes,12,opt,name=Signature,proto3" json:"signature,omitempty"`
-	Options           uint32        `protobuf:"varint,13,opt,name=Options,proto3" json:"options,omitempty"`
-	GuardianAddr      []byte        `protobuf:"bytes,14,opt,name=GuardianAddr,proto3" json:"guardian,omitempty"`
-	GuardianSignature []byte        `protobuf:"bytes,15,opt,name=GuardianSignature,proto3" json:"guardianSignature,omitempty"`
-	RelayerAddr       []byte        `protobuf:"bytes,16,opt,name=RelayerAddr,proto3" json:"relayer,omitempty"`
-	RelayerSignature  []byte        `protobuf:"bytes,17,opt,name=RelayerSignature,proto3" json:"relayerSignature,omitempty"`
+	Nonce             uint64                 `protobuf:"varint,1,opt,name=Nonce,proto3" json:"nonce"`
+	Value             *math_big.Int          `protobuf:"bytes,2,opt,name=Value,proto3,casttypewith=math/big.Int;github.com/multiversx/mx-chain-core-go/data.BigIntCaster" json:"value"`
+	RcvAddr           []byte                 `protobuf:"bytes,3,opt,name=RcvAddr,proto3" json:"receiver"`
+	RcvUserName       []byte                 `protobuf:"bytes,4,opt,name=RcvUserName,proto3" json:"rcvUserName,omitempty"`
+	SndAddr           []byte                 `protobuf:"bytes,5,opt,name=SndAddr,proto3" json:"sender"`
+	SndUserName       []byte                 `protobuf:"bytes,6,opt,name=SndUserName,proto3" json:"sndUserName,omitempty"`
+	GasPrice          uint64                 `protobuf:"varint,7,opt,name=GasPrice,proto3" json:"gasPrice,omitempty"`
+	GasLimit          uint64                 `protobuf:"varint,8,opt,name=GasLimit,proto3" json:"gasLimit,omitempty"`
+	Data              []byte                 `protobuf:"bytes,9,opt,name=Data,proto3" json:"data,omitempty"`
+	ChainID           []byte                 `protobuf:"bytes,10,opt,name=ChainID,proto3" json:"chainID"`
+	Version           uint32                 `protobuf:"varint,11,opt,name=Version,proto3" json:"version"`
+	Signature         []byte                 `protobuf:"bytes,12,opt,name=Signature,proto3" json:"signature,omitempty"`
+	Options           uint32                 `protobuf:"varint,13,opt,name=Options,proto3" json:"options,omitempty"`
+	GuardianAddr      []byte                 `protobuf:"bytes,14,opt,name=GuardianAddr,proto3" json:"guardian,omitempty"`
+	GuardianSignature []byte                 `protobuf:"bytes,15,opt,name=GuardianSignature,proto3" json:"guardianSignature,omitempty"`
+	RelayerAddr       []byte                 `protobuf:"bytes,16,opt,name=RelayerAddr,proto3" json:"relayer,omitempty"`
+	RelayerSignature  []byte                 `protobuf:"bytes,17,opt,name=RelayerSignature,proto3" json:"relayerSignature,omitempty"`
+	Authentication    *AccountAuthentication `protobuf:"bytes,18,opt,name=Authentication,proto3" json:"authentication,omitempty"`
 }
 
 func (m *Transaction) Reset()      { *m = Transaction{} }
@@ -196,53 +197,178 @@ func (m *Transaction) GetRelayerSignature() []byte {
 	return nil
 }
 
+func (m *Transaction) GetAuthentication() *AccountAuthentication {
+	if m != nil {
+		return m.Authentication
+	}
+	return nil
+}
+
+type AccountAuthentication struct {
+	FormatVersion       uint32 `protobuf:"varint,1,opt,name=FormatVersion,proto3" json:"formatVersion"`
+	PolicyVersion       uint64 `protobuf:"varint,2,opt,name=PolicyVersion,proto3" json:"policyVersion"`
+	SchemeID            uint32 `protobuf:"varint,3,opt,name=SchemeID,proto3" json:"schemeID"`
+	PublicKey           []byte `protobuf:"bytes,4,opt,name=PublicKey,proto3" json:"publicKey"`
+	Signature           []byte `protobuf:"bytes,5,opt,name=Signature,proto3" json:"signature,omitempty"`
+	Operation           uint32 `protobuf:"varint,6,opt,name=Operation,proto3" json:"operation"`
+	RequestedSchemeID   uint32 `protobuf:"varint,7,opt,name=RequestedSchemeID,proto3" json:"requestedSchemeID,omitempty"`
+	RequestedPublicKey  []byte `protobuf:"bytes,8,opt,name=RequestedPublicKey,proto3" json:"requestedPublicKey,omitempty"`
+	PossessionSignature []byte `protobuf:"bytes,9,opt,name=PossessionSignature,proto3" json:"possessionSignature,omitempty"`
+}
+
+func (m *AccountAuthentication) Reset()      { *m = AccountAuthentication{} }
+func (*AccountAuthentication) ProtoMessage() {}
+func (*AccountAuthentication) Descriptor() ([]byte, []int) {
+	return fileDescriptor_2cc4e03d2c28c490, []int{1}
+}
+func (m *AccountAuthentication) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *AccountAuthentication) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	b = b[:cap(b)]
+	n, err := m.MarshalToSizedBuffer(b)
+	if err != nil {
+		return nil, err
+	}
+	return b[:n], nil
+}
+func (m *AccountAuthentication) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_AccountAuthentication.Merge(m, src)
+}
+func (m *AccountAuthentication) XXX_Size() int {
+	return m.Size()
+}
+func (m *AccountAuthentication) XXX_DiscardUnknown() {
+	xxx_messageInfo_AccountAuthentication.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_AccountAuthentication proto.InternalMessageInfo
+
+func (m *AccountAuthentication) GetFormatVersion() uint32 {
+	if m != nil {
+		return m.FormatVersion
+	}
+	return 0
+}
+
+func (m *AccountAuthentication) GetPolicyVersion() uint64 {
+	if m != nil {
+		return m.PolicyVersion
+	}
+	return 0
+}
+
+func (m *AccountAuthentication) GetSchemeID() uint32 {
+	if m != nil {
+		return m.SchemeID
+	}
+	return 0
+}
+
+func (m *AccountAuthentication) GetPublicKey() []byte {
+	if m != nil {
+		return m.PublicKey
+	}
+	return nil
+}
+
+func (m *AccountAuthentication) GetSignature() []byte {
+	if m != nil {
+		return m.Signature
+	}
+	return nil
+}
+
+func (m *AccountAuthentication) GetOperation() uint32 {
+	if m != nil {
+		return m.Operation
+	}
+	return 0
+}
+
+func (m *AccountAuthentication) GetRequestedSchemeID() uint32 {
+	if m != nil {
+		return m.RequestedSchemeID
+	}
+	return 0
+}
+
+func (m *AccountAuthentication) GetRequestedPublicKey() []byte {
+	if m != nil {
+		return m.RequestedPublicKey
+	}
+	return nil
+}
+
+func (m *AccountAuthentication) GetPossessionSignature() []byte {
+	if m != nil {
+		return m.PossessionSignature
+	}
+	return nil
+}
+
 func init() {
 	proto.RegisterType((*Transaction)(nil), "proto.Transaction")
+	proto.RegisterType((*AccountAuthentication)(nil), "proto.AccountAuthentication")
 }
 
 func init() { proto.RegisterFile("transaction.proto", fileDescriptor_2cc4e03d2c28c490) }
 
 var fileDescriptor_2cc4e03d2c28c490 = []byte{
-	// 615 bytes of a gzipped FileDescriptorProto
-	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0x94, 0x54, 0xcf, 0x4e, 0xd4, 0x40,
-	0x18, 0xdf, 0x2a, 0x4b, 0x61, 0x76, 0x41, 0x76, 0x0c, 0x5a, 0x31, 0x99, 0x21, 0x46, 0x09, 0x07,
-	0x77, 0x9b, 0x68, 0x8c, 0x89, 0x9c, 0x5c, 0x30, 0x04, 0xa3, 0x68, 0x8a, 0x72, 0xf0, 0x36, 0xdb,
-	0x8e, 0xdd, 0x49, 0xe8, 0x94, 0x4c, 0x67, 0x37, 0x70, 0x30, 0xf1, 0x11, 0x7c, 0x0c, 0xe3, 0x03,
-	0xf8, 0x0c, 0x1e, 0x39, 0x72, 0xaa, 0x52, 0x2e, 0xa6, 0x27, 0x1e, 0xc1, 0xf4, 0xeb, 0x96, 0x0e,
-	0xcb, 0xc9, 0x53, 0xe7, 0xfb, 0x7d, 0xbf, 0x3f, 0x5f, 0x66, 0xa6, 0x83, 0x3a, 0x5a, 0x31, 0x99,
-	0x30, 0x5f, 0x8b, 0x58, 0xf6, 0x0e, 0x55, 0xac, 0x63, 0xdc, 0x84, 0xcf, 0x4a, 0x37, 0x14, 0x7a,
-	0x38, 0x1a, 0xf4, 0xfc, 0x38, 0x72, 0xc3, 0x38, 0x8c, 0x5d, 0x80, 0x07, 0xa3, 0xcf, 0x50, 0x41,
-	0x01, 0xab, 0x52, 0xf5, 0xe0, 0xa7, 0x8d, 0x5a, 0x1f, 0x6a, 0x2f, 0x4c, 0x51, 0x73, 0x37, 0x96,
-	0x3e, 0x77, 0xac, 0x55, 0x6b, 0x7d, 0xa6, 0x3f, 0x9f, 0xa7, 0xb4, 0x29, 0x0b, 0xc0, 0x2b, 0x71,
-	0x3c, 0x44, 0xcd, 0x7d, 0x76, 0x30, 0xe2, 0xce, 0x8d, 0x55, 0x6b, 0xbd, 0xdd, 0xf7, 0x0a, 0xc2,
-	0xb8, 0x00, 0x7e, 0xfc, 0xa6, 0xaf, 0x22, 0xa6, 0x87, 0xee, 0x40, 0x84, 0xbd, 0x1d, 0xa9, 0x37,
-	0x8c, 0x41, 0xa2, 0xd1, 0x81, 0x16, 0x63, 0xae, 0x92, 0x23, 0x37, 0x3a, 0xea, 0xfa, 0x43, 0x26,
-	0x64, 0xd7, 0x8f, 0x15, 0xef, 0x86, 0xb1, 0x1b, 0x30, 0xcd, 0x7a, 0x7d, 0x11, 0xee, 0x48, 0xbd,
-	0xc9, 0x12, 0xcd, 0x95, 0x57, 0x06, 0xe0, 0x35, 0x64, 0x7b, 0xfe, 0xf8, 0x65, 0x10, 0x28, 0xe7,
-	0x26, 0x64, 0xb5, 0xf3, 0x94, 0xce, 0x29, 0xee, 0xf3, 0xc2, 0xca, 0xab, 0x9a, 0x78, 0x03, 0xb5,
-	0x3c, 0x7f, 0xfc, 0x31, 0xe1, 0x6a, 0x97, 0x45, 0xdc, 0x99, 0x01, 0xee, 0xbd, 0x3c, 0xa5, 0xcb,
-	0xaa, 0x86, 0x1f, 0xc7, 0x91, 0xd0, 0x3c, 0x3a, 0xd4, 0xc7, 0x9e, 0xc9, 0xc6, 0x0f, 0x91, 0xbd,
-	0x27, 0x03, 0x08, 0x69, 0x82, 0x10, 0xe5, 0x29, 0x9d, 0x4d, 0xb8, 0x0c, 0x8a, 0x88, 0x49, 0xab,
-	0x88, 0xd8, 0x93, 0xc1, 0x65, 0xc4, 0x6c, 0x1d, 0x91, 0xd4, 0xb0, 0x19, 0x61, 0xb0, 0xf1, 0x13,
-	0x34, 0xb7, 0xcd, 0x92, 0xf7, 0x4a, 0xf8, 0xdc, 0xb1, 0x61, 0x57, 0xef, 0xe4, 0x29, 0xc5, 0xe1,
-	0x04, 0x33, 0x64, 0x97, 0xbc, 0x89, 0xe6, 0x8d, 0x88, 0x84, 0x76, 0xe6, 0xae, 0x68, 0x00, 0x9b,
-	0xd2, 0x00, 0x86, 0xd7, 0xd0, 0xcc, 0x16, 0xd3, 0xcc, 0x99, 0x87, 0xe9, 0x70, 0x9e, 0xd2, 0xc5,
-	0x62, 0x6f, 0x0d, 0x2e, 0xf4, 0xf1, 0x23, 0x64, 0x6f, 0x16, 0x27, 0xb0, 0xb3, 0xe5, 0x20, 0xa0,
-	0xb6, 0xf2, 0x94, 0xda, 0x7e, 0x09, 0x79, 0x55, 0xaf, 0xa0, 0xed, 0x73, 0x95, 0x88, 0x58, 0x3a,
-	0xad, 0x55, 0x6b, 0x7d, 0xa1, 0xa4, 0x8d, 0x4b, 0xc8, 0xab, 0x7a, 0xf8, 0x19, 0x9a, 0xdf, 0x13,
-	0xa1, 0x64, 0x7a, 0xa4, 0xb8, 0xd3, 0x06, 0xbf, 0xbb, 0x79, 0x4a, 0x6f, 0x27, 0x15, 0x68, 0xe4,
-	0xd7, 0x4c, 0xec, 0x22, 0xfb, 0xdd, 0x61, 0x71, 0xe3, 0x12, 0x67, 0x01, 0xdc, 0x97, 0xf3, 0x94,
-	0x76, 0xe2, 0x12, 0x32, 0x24, 0x15, 0x0b, 0xbf, 0x40, 0xed, 0xed, 0x11, 0x53, 0x81, 0x60, 0x12,
-	0x4e, 0x6b, 0x11, 0xa2, 0xca, 0x5d, 0x99, 0xe0, 0x86, 0xec, 0x0a, 0x17, 0xbf, 0x45, 0x9d, 0xaa,
-	0xae, 0x67, 0xbd, 0x05, 0x06, 0x34, 0x4f, 0xe9, 0xfd, 0x70, 0xba, 0x69, 0x38, 0x5d, 0x57, 0xe2,
-	0xe7, 0xa8, 0xe5, 0xf1, 0x03, 0x76, 0xcc, 0x15, 0x4c, 0xb2, 0x04, 0x46, 0x30, 0xbf, 0x2a, 0xe1,
-	0x2b, 0x97, 0xad, 0x66, 0xe2, 0xd7, 0x68, 0x69, 0x52, 0xd6, 0x63, 0x74, 0x40, 0x4d, 0xf2, 0x94,
-	0xae, 0xa8, 0xa9, 0x9e, 0x61, 0x73, 0x4d, 0xd7, 0xff, 0x72, 0x72, 0x46, 0x1a, 0xa7, 0x67, 0xa4,
-	0x71, 0x71, 0x46, 0xac, 0xaf, 0x19, 0xb1, 0xbe, 0x67, 0xc4, 0xfa, 0x95, 0x11, 0xeb, 0x24, 0x23,
-	0xd6, 0x69, 0x46, 0xac, 0x3f, 0x19, 0xb1, 0xfe, 0x66, 0xa4, 0x71, 0x91, 0x11, 0xeb, 0xdb, 0x39,
-	0x69, 0x9c, 0x9c, 0x93, 0xc6, 0xe9, 0x39, 0x69, 0x7c, 0xda, 0xfc, 0x8f, 0x1f, 0xd3, 0x35, 0xde,
-	0x99, 0x0d, 0x63, 0x3d, 0x98, 0x85, 0xe7, 0xe3, 0xe9, 0xbf, 0x00, 0x00, 0x00, 0xff, 0xff, 0x8b,
-	0xe9, 0x09, 0xf0, 0x89, 0x04, 0x00, 0x00,
+	// 848 bytes of a gzipped FileDescriptorProto
+	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0x94, 0x55, 0xcf, 0x6e, 0xe3, 0x44,
+	0x18, 0x8f, 0x97, 0xa6, 0x49, 0x26, 0x4d, 0xd9, 0xcc, 0xaa, 0x60, 0x96, 0xe2, 0x09, 0x2b, 0x58,
+	0x45, 0x5a, 0x9a, 0x48, 0x8b, 0xd0, 0x4a, 0xf4, 0xd4, 0xb4, 0xb0, 0x2a, 0x7f, 0x76, 0x23, 0x07,
+	0xf6, 0xc0, 0x6d, 0xe2, 0xcc, 0x3a, 0x96, 0x62, 0x4f, 0x18, 0x8f, 0xa3, 0xed, 0x01, 0x89, 0x47,
+	0xe0, 0xcc, 0x13, 0x20, 0x1e, 0x81, 0x27, 0xe0, 0xd8, 0x63, 0x4f, 0x03, 0x4d, 0x2f, 0x68, 0x4e,
+	0x7d, 0x04, 0xe4, 0xcf, 0x71, 0x3c, 0x4e, 0x7a, 0x80, 0x53, 0x32, 0xbf, 0x3f, 0xdf, 0xef, 0xcb,
+	0xe7, 0x2f, 0x63, 0xd4, 0x96, 0x82, 0x46, 0x31, 0xf5, 0x64, 0xc0, 0xa3, 0xde, 0x5c, 0x70, 0xc9,
+	0x71, 0x15, 0x3e, 0x1e, 0x1e, 0xf9, 0x81, 0x9c, 0x26, 0xe3, 0x9e, 0xc7, 0xc3, 0xbe, 0xcf, 0x7d,
+	0xde, 0x07, 0x78, 0x9c, 0xbc, 0x86, 0x13, 0x1c, 0xe0, 0x5b, 0xe6, 0x7a, 0xf4, 0x6b, 0x1d, 0x35,
+	0xbf, 0x2b, 0x6a, 0x61, 0x82, 0xaa, 0x2f, 0x78, 0xe4, 0x31, 0xdb, 0xea, 0x58, 0xdd, 0x9d, 0x41,
+	0x43, 0x2b, 0x52, 0x8d, 0x52, 0xc0, 0xcd, 0x70, 0x3c, 0x45, 0xd5, 0x57, 0x74, 0x96, 0x30, 0xfb,
+	0x5e, 0xc7, 0xea, 0xee, 0x0d, 0xdc, 0x54, 0xb0, 0x48, 0x81, 0xdf, 0xff, 0x22, 0x5f, 0x84, 0x54,
+	0x4e, 0xfb, 0xe3, 0xc0, 0xef, 0x9d, 0x47, 0xf2, 0xd8, 0x68, 0x24, 0x4c, 0x66, 0x32, 0x58, 0x30,
+	0x11, 0xbf, 0xe9, 0x87, 0x6f, 0x8e, 0xbc, 0x29, 0x0d, 0xa2, 0x23, 0x8f, 0x0b, 0x76, 0xe4, 0xf3,
+	0xfe, 0x84, 0x4a, 0xda, 0x1b, 0x04, 0xfe, 0x79, 0x24, 0x4f, 0x69, 0x2c, 0x99, 0x70, 0xb3, 0x00,
+	0xfc, 0x18, 0xd5, 0x5c, 0x6f, 0x71, 0x32, 0x99, 0x08, 0xfb, 0x2d, 0xc8, 0xda, 0xd3, 0x8a, 0xd4,
+	0x05, 0xf3, 0x58, 0x5a, 0xca, 0xcd, 0x49, 0x7c, 0x8c, 0x9a, 0xae, 0xb7, 0xf8, 0x3e, 0x66, 0xe2,
+	0x05, 0x0d, 0x99, 0xbd, 0x03, 0xda, 0xf7, 0xb4, 0x22, 0x07, 0xa2, 0x80, 0x3f, 0xe1, 0x61, 0x20,
+	0x59, 0x38, 0x97, 0x17, 0xae, 0xa9, 0xc6, 0x1f, 0xa1, 0xda, 0x28, 0x9a, 0x40, 0x48, 0x15, 0x8c,
+	0x48, 0x2b, 0xb2, 0x1b, 0xb3, 0x68, 0x92, 0x46, 0xac, 0xa8, 0x34, 0x62, 0x14, 0x4d, 0xd6, 0x11,
+	0xbb, 0x45, 0x44, 0x5c, 0xc0, 0x66, 0x84, 0xa1, 0xc6, 0x4f, 0x51, 0xfd, 0x39, 0x8d, 0x87, 0x22,
+	0xf0, 0x98, 0x5d, 0x83, 0xa9, 0xbe, 0xa3, 0x15, 0xc1, 0xfe, 0x0a, 0x33, 0x6c, 0x6b, 0xdd, 0xca,
+	0xf3, 0x4d, 0x10, 0x06, 0xd2, 0xae, 0x97, 0x3c, 0x80, 0x6d, 0x78, 0x00, 0xc3, 0x8f, 0xd1, 0xce,
+	0x19, 0x95, 0xd4, 0x6e, 0x40, 0x77, 0x58, 0x2b, 0xb2, 0x9f, 0xce, 0xd6, 0xd0, 0x02, 0x8f, 0x3f,
+	0x46, 0xb5, 0xd3, 0xf4, 0x09, 0x9c, 0x9f, 0xd9, 0x08, 0xa4, 0x4d, 0xad, 0x48, 0xcd, 0xcb, 0x20,
+	0x37, 0xe7, 0x52, 0xd9, 0x2b, 0x26, 0xe2, 0x80, 0x47, 0x76, 0xb3, 0x63, 0x75, 0x5b, 0x99, 0x6c,
+	0x91, 0x41, 0x6e, 0xce, 0xe1, 0xcf, 0x50, 0x63, 0x14, 0xf8, 0x11, 0x95, 0x89, 0x60, 0xf6, 0x1e,
+	0xd4, 0x7b, 0x57, 0x2b, 0xf2, 0x20, 0xce, 0x41, 0x23, 0xbf, 0x50, 0xe2, 0x3e, 0xaa, 0xbd, 0x9c,
+	0xa7, 0x1b, 0x17, 0xdb, 0x2d, 0xa8, 0x7e, 0xa0, 0x15, 0x69, 0xf3, 0x0c, 0x32, 0x2c, 0xb9, 0x0a,
+	0x7f, 0x8e, 0xf6, 0x9e, 0x27, 0x54, 0x4c, 0x02, 0x1a, 0xc1, 0xd3, 0xda, 0x87, 0xa8, 0x6c, 0x2a,
+	0x2b, 0xdc, 0xb0, 0x95, 0xb4, 0xf8, 0x5b, 0xd4, 0xce, 0xcf, 0x45, 0xaf, 0x6f, 0x43, 0x01, 0xa2,
+	0x15, 0x79, 0xdf, 0xdf, 0x24, 0x8d, 0x4a, 0xdb, 0x4e, 0xfc, 0x0c, 0x35, 0x5d, 0x36, 0xa3, 0x17,
+	0x4c, 0x40, 0x27, 0xf7, 0xa1, 0x10, 0xf4, 0x2f, 0x32, 0xb8, 0xb4, 0x6c, 0x85, 0x12, 0x7f, 0x85,
+	0xee, 0xaf, 0x8e, 0x45, 0x1b, 0x6d, 0x70, 0x3b, 0x5a, 0x91, 0x87, 0x62, 0x83, 0x33, 0xca, 0x6c,
+	0xf9, 0xf0, 0x18, 0xed, 0x9f, 0x24, 0x72, 0xca, 0x22, 0x19, 0x78, 0x34, 0x1d, 0x91, 0x8d, 0x3b,
+	0x56, 0xb7, 0xf9, 0xf4, 0x30, 0xfb, 0x63, 0xf7, 0x4e, 0x3c, 0x8f, 0x27, 0x91, 0x2c, 0x6b, 0x06,
+	0x87, 0x5a, 0x11, 0x9b, 0x96, 0x30, 0x23, 0x65, 0xa3, 0xe2, 0xa3, 0x3f, 0x76, 0xd0, 0xc1, 0x9d,
+	0x75, 0xf0, 0x33, 0xd4, 0xfa, 0x92, 0x8b, 0x90, 0xca, 0x7c, 0x45, 0x2c, 0x78, 0x88, 0x6d, 0xad,
+	0x48, 0xeb, 0xb5, 0x49, 0xb8, 0x65, 0x5d, 0x6a, 0x1c, 0xf2, 0x59, 0xe0, 0x5d, 0xe4, 0xc6, 0x7b,
+	0xb0, 0xdd, 0x60, 0x9c, 0x9b, 0x84, 0x5b, 0xd6, 0xe1, 0x2e, 0xaa, 0x8f, 0xbc, 0x29, 0x0b, 0xd9,
+	0xf9, 0x19, 0x5c, 0x07, 0xad, 0xec, 0x3a, 0x88, 0x57, 0x98, 0xbb, 0x66, 0xf1, 0x13, 0xd4, 0x18,
+	0x26, 0xe3, 0x59, 0xe0, 0x7d, 0xcd, 0x2e, 0x56, 0xb7, 0x41, 0x4b, 0x2b, 0xd2, 0x98, 0xe7, 0xa0,
+	0x5b, 0xf0, 0xe5, 0xf5, 0xad, 0xfe, 0xe7, 0xf5, 0x7d, 0x82, 0x1a, 0x2f, 0xe7, 0x4c, 0x64, 0x83,
+	0xdf, 0x85, 0x76, 0x20, 0x83, 0xe7, 0xa0, 0x5b, 0xf0, 0xe9, 0xfa, 0xb9, 0xec, 0xc7, 0x84, 0xc5,
+	0x92, 0x4d, 0xd6, 0xbf, 0xa1, 0x06, 0x26, 0x58, 0x3f, 0xb1, 0x49, 0x9a, 0xeb, 0xb7, 0xe5, 0xc4,
+	0x43, 0x84, 0xd7, 0x60, 0xf1, 0x43, 0xeb, 0xd0, 0x7b, 0x47, 0x2b, 0x72, 0x28, 0xb6, 0x58, 0xa3,
+	0xe0, 0x1d, 0x5e, 0x3c, 0x42, 0x0f, 0x86, 0x3c, 0x8e, 0x59, 0x9c, 0x4e, 0xba, 0x18, 0x47, 0x76,
+	0x91, 0x7c, 0xa8, 0x15, 0xf9, 0x60, 0xbe, 0x4d, 0x1b, 0x35, 0xef, 0x72, 0x0f, 0x7e, 0xba, 0xbc,
+	0x76, 0x2a, 0x57, 0xd7, 0x4e, 0xe5, 0xf6, 0xda, 0xb1, 0x7e, 0x5e, 0x3a, 0xd6, 0x6f, 0x4b, 0xc7,
+	0xfa, 0x73, 0xe9, 0x58, 0x97, 0x4b, 0xc7, 0xba, 0x5a, 0x3a, 0xd6, 0xdf, 0x4b, 0xc7, 0xfa, 0x67,
+	0xe9, 0x54, 0x6e, 0x97, 0x8e, 0xf5, 0xcb, 0x8d, 0x53, 0xb9, 0xbc, 0x71, 0x2a, 0x57, 0x37, 0x4e,
+	0xe5, 0x87, 0xd3, 0xff, 0xf1, 0xe6, 0xe8, 0x1b, 0x2f, 0xc2, 0x63, 0xe3, 0xfb, 0x78, 0x17, 0xfe,
+	0x06, 0x9f, 0xfe, 0x1b, 0x00, 0x00, 0xff, 0xff, 0x2b, 0xc4, 0x1e, 0x9e, 0x2a, 0x07, 0x00, 0x00,
 }
 
 func (this *Transaction) Equal(that interface{}) bool {
@@ -318,13 +444,64 @@ func (this *Transaction) Equal(that interface{}) bool {
 	if !bytes.Equal(this.RelayerSignature, that1.RelayerSignature) {
 		return false
 	}
+	if !this.Authentication.Equal(that1.Authentication) {
+		return false
+	}
+	return true
+}
+func (this *AccountAuthentication) Equal(that interface{}) bool {
+	if that == nil {
+		return this == nil
+	}
+
+	that1, ok := that.(*AccountAuthentication)
+	if !ok {
+		that2, ok := that.(AccountAuthentication)
+		if ok {
+			that1 = &that2
+		} else {
+			return false
+		}
+	}
+	if that1 == nil {
+		return this == nil
+	} else if this == nil {
+		return false
+	}
+	if this.FormatVersion != that1.FormatVersion {
+		return false
+	}
+	if this.PolicyVersion != that1.PolicyVersion {
+		return false
+	}
+	if this.SchemeID != that1.SchemeID {
+		return false
+	}
+	if !bytes.Equal(this.PublicKey, that1.PublicKey) {
+		return false
+	}
+	if !bytes.Equal(this.Signature, that1.Signature) {
+		return false
+	}
+	if this.Operation != that1.Operation {
+		return false
+	}
+	if this.RequestedSchemeID != that1.RequestedSchemeID {
+		return false
+	}
+	if !bytes.Equal(this.RequestedPublicKey, that1.RequestedPublicKey) {
+		return false
+	}
+	if !bytes.Equal(this.PossessionSignature, that1.PossessionSignature) {
+		return false
+	}
 	return true
 }
 func (this *Transaction) GoString() string {
 	if this == nil {
 		return "nil"
 	}
-	s := make([]string, 0, 21)
+	s := make([]string, 0, 22)
 	s = append(s, "&transaction.Transaction{")
 	s = append(s, "Nonce: "+fmt.Sprintf("%#v", this.Nonce)+",\n")
 	s = append(s, "Value: "+fmt.Sprintf("%#v", this.Value)+",\n")
@@ -343,6 +520,27 @@ func (this *Transaction) GoString() string {
 	s = append(s, "GuardianSignature: "+fmt.Sprintf("%#v", this.GuardianSignature)+",\n")
 	s = append(s, "RelayerAddr: "+fmt.Sprintf("%#v", this.RelayerAddr)+",\n")
 	s = append(s, "RelayerSignature: "+fmt.Sprintf("%#v", this.RelayerSignature)+",\n")
+	if this.Authentication != nil {
+		s = append(s, "Authentication: "+fmt.Sprintf("%#v", this.Authentication)+",\n")
+	}
+	s = append(s, "}")
+	return strings.Join(s, "")
+}
+func (this *AccountAuthentication) GoString() string {
+	if this == nil {
+		return "nil"
+	}
+	s := make([]string, 0, 13)
+	s = append(s, "&transaction.AccountAuthentication{")
+	s = append(s, "FormatVersion: "+fmt.Sprintf("%#v", this.FormatVersion)+",\n")
+	s = append(s, "PolicyVersion: "+fmt.Sprintf("%#v", this.PolicyVersion)+",\n")
+	s = append(s, "SchemeID: "+fmt.Sprintf("%#v", this.SchemeID)+",\n")
+	s = append(s, "PublicKey: "+fmt.Sprintf("%#v", this.PublicKey)+",\n")
+	s = append(s, "Signature: "+fmt.Sprintf("%#v", this.Signature)+",\n")
+	s = append(s, "Operation: "+fmt.Sprintf("%#v", this.Operation)+",\n")
+	s = append(s, "RequestedSchemeID: "+fmt.Sprintf("%#v", this.RequestedSchemeID)+",\n")
+	s = append(s, "RequestedPublicKey: "+fmt.Sprintf("%#v", this.RequestedPublicKey)+",\n")
+	s = append(s, "PossessionSignature: "+fmt.Sprintf("%#v", this.PossessionSignature)+",\n")
 	s = append(s, "}")
 	return strings.Join(s, "")
 }
@@ -374,6 +572,20 @@ func (m *Transaction) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	_ = i
 	var l int
 	_ = l
+	if m.Authentication != nil {
+		{
+			size, err := m.Authentication.MarshalToSizedBuffer(dAtA[:i])
+			if err != nil {
+				return 0, err
+			}
+			i -= size
+			i = encodeVarintTransaction(dAtA, i, uint64(size))
+		}
+		i--
+		dAtA[i] = 0x1
+		i--
+		dAtA[i] = 0x92
+	}
 	if len(m.RelayerSignature) > 0 {
 		i -= len(m.RelayerSignature)
 		copy(dAtA[i:], m.RelayerSignature)
@@ -494,6 +706,82 @@ func (m *Transaction) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	return len(dAtA) - i, nil
 }
 
+func (m *AccountAuthentication) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *AccountAuthentication) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *AccountAuthentication) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.PossessionSignature) > 0 {
+		i -= len(m.PossessionSignature)
+		copy(dAtA[i:], m.PossessionSignature)
+		i = encodeVarintTransaction(dAtA, i, uint64(len(m.PossessionSignature)))
+		i--
+		dAtA[i] = 0x4a
+	}
+	if len(m.RequestedPublicKey) > 0 {
+		i -= len(m.RequestedPublicKey)
+		copy(dAtA[i:], m.RequestedPublicKey)
+		i = encodeVarintTransaction(dAtA, i, uint64(len(m.RequestedPublicKey)))
+		i--
+		dAtA[i] = 0x42
+	}
+	if m.RequestedSchemeID != 0 {
+		i = encodeVarintTransaction(dAtA, i, uint64(m.RequestedSchemeID))
+		i--
+		dAtA[i] = 0x38
+	}
+	if m.Operation != 0 {
+		i = encodeVarintTransaction(dAtA, i, uint64(m.Operation))
+		i--
+		dAtA[i] = 0x30
+	}
+	if len(m.Signature) > 0 {
+		i -= len(m.Signature)
+		copy(dAtA[i:], m.Signature)
+		i = encodeVarintTransaction(dAtA, i, uint64(len(m.Signature)))
+		i--
+		dAtA[i] = 0x2a
+	}
+	if len(m.PublicKey) > 0 {
+		i -= len(m.PublicKey)
+		copy(dAtA[i:], m.PublicKey)
+		i = encodeVarintTransaction(dAtA, i, uint64(len(m.PublicKey)))
+		i--
+		dAtA[i] = 0x22
+	}
+	if m.SchemeID != 0 {
+		i = encodeVarintTransaction(dAtA, i, uint64(m.SchemeID))
+		i--
+		dAtA[i] = 0x18
+	}
+	if m.PolicyVersion != 0 {
+		i = encodeVarintTransaction(dAtA, i, uint64(m.PolicyVersion))
+		i--
+		dAtA[i] = 0x10
+	}
+	if m.FormatVersion != 0 {
+		i = encodeVarintTransaction(dAtA, i, uint64(m.FormatVersion))
+		i--
+		dAtA[i] = 0x8
+	}
+	return len(dAtA) - i, nil
+}
+
 func encodeVarintTransaction(dAtA []byte, offset int, v uint64) int {
 	offset -= sovTransaction(v)
 	base := offset
@@ -575,6 +863,50 @@ func (m *Transaction) Size() (n int) {
 	if l > 0 {
 		n += 2 + l + sovTransaction(uint64(l))
 	}
+	if m.Authentication != nil {
+		l = m.Authentication.Size()
+		n += 2 + l + sovTransaction(uint64(l))
+	}
+	return n
+}
+
+func (m *AccountAuthentication) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	if m.FormatVersion != 0 {
+		n += 1 + sovTransaction(uint64(m.FormatVersion))
+	}
+	if m.PolicyVersion != 0 {
+		n += 1 + sovTransaction(uint64(m.PolicyVersion))
+	}
+	if m.SchemeID != 0 {
+		n += 1 + sovTransaction(uint64(m.SchemeID))
+	}
+	l = len(m.PublicKey)
+	if l > 0 {
+		n += 1 + l + sovTransaction(uint64(l))
+	}
+	l = len(m.Signature)
+	if l > 0 {
+		n += 1 + l + sovTransaction(uint64(l))
+	}
+	if m.Operation != 0 {
+		n += 1 + sovTransaction(uint64(m.Operation))
+	}
+	if m.RequestedSchemeID != 0 {
+		n += 1 + sovTransaction(uint64(m.RequestedSchemeID))
+	}
+	l = len(m.RequestedPublicKey)
+	if l > 0 {
+		n += 1 + l + sovTransaction(uint64(l))
+	}
+	l = len(m.PossessionSignature)
+	if l > 0 {
+		n += 1 + l + sovTransaction(uint64(l))
+	}
 	return n
 }
 
@@ -606,6 +938,25 @@ func (this *Transaction) String() string {
 		`GuardianSignature:` + fmt.Sprintf("%v", this.GuardianSignature) + `,`,
 		`RelayerAddr:` + fmt.Sprintf("%v", this.RelayerAddr) + `,`,
 		`RelayerSignature:` + fmt.Sprintf("%v", this.RelayerSignature) + `,`,
+		`Authentication:` + strings.Replace(this.Authentication.String(), "AccountAuthentication", "AccountAuthentication", 1) + `,`,
+		`}`,
+	}, "")
+	return s
+}
+func (this *AccountAuthentication) String() string {
+	if this == nil {
+		return "nil"
+	}
+	s := strings.Join([]string{`&AccountAuthentication{`,
+		`FormatVersion:` + fmt.Sprintf("%v", this.FormatVersion) + `,`,
+		`PolicyVersion:` + fmt.Sprintf("%v", this.PolicyVersion) + `,`,
+		`SchemeID:` + fmt.Sprintf("%v", this.SchemeID) + `,`,
+		`PublicKey:` + fmt.Sprintf("%v", this.PublicKey) + `,`,
+		`Signature:` + fmt.Sprintf("%v", this.Signature) + `,`,
+		`Operation:` + fmt.Sprintf("%v", this.Operation) + `,`,
+		`RequestedSchemeID:` + fmt.Sprintf("%v", this.RequestedSchemeID) + `,`,
+		`RequestedPublicKey:` + fmt.Sprintf("%v", this.RequestedPublicKey) + `,`,
+		`PossessionSignature:` + fmt.Sprintf("%v", this.PossessionSignature) + `,`,
 		`}`,
 	}, "")
 	return s
@@ -1152,6 +1503,326 @@ func (m *Transaction) Unmarshal(dAtA []byte) error {
 			m.RelayerSignature = append(m.RelayerSignature[:0], dAtA[iNdEx:postIndex]...)
 			if m.RelayerSignature == nil {
 				m.RelayerSignature = []byte{}
+			}
+			iNdEx = postIndex
+		case 18:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Authentication", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTransaction
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthTransaction
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthTransaction
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			if m.Authentication == nil {
+				m.Authentication = &AccountAuthentication{}
+			}
+			if err := m.Authentication.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipTransaction(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if skippy < 0 {
+				return ErrInvalidLengthTransaction
+			}
+			if (iNdEx + skippy) < 0 {
+				return ErrInvalidLengthTransaction
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *AccountAuthentication) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowTransaction
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: AccountAuthentication: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: AccountAuthentication: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field FormatVersion", wireType)
+			}
+			m.FormatVersion = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTransaction
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.FormatVersion |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 2:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field PolicyVersion", wireType)
+			}
+			m.PolicyVersion = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTransaction
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.PolicyVersion |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 3:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field SchemeID", wireType)
+			}
+			m.SchemeID = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTransaction
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.SchemeID |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 4:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field PublicKey", wireType)
+			}
+			var byteLen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTransaction
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				byteLen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if byteLen < 0 {
+				return ErrInvalidLengthTransaction
+			}
+			postIndex := iNdEx + byteLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTransaction
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.PublicKey = append(m.PublicKey[:0], dAtA[iNdEx:postIndex]...)
+			if m.PublicKey == nil {
+				m.PublicKey = []byte{}
+			}
+			iNdEx = postIndex
+		case 5:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Signature", wireType)
+			}
+			var byteLen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTransaction
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				byteLen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if byteLen < 0 {
+				return ErrInvalidLengthTransaction
+			}
+			postIndex := iNdEx + byteLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTransaction
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Signature = append(m.Signature[:0], dAtA[iNdEx:postIndex]...)
+			if m.Signature == nil {
+				m.Signature = []byte{}
+			}
+			iNdEx = postIndex
+		case 6:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Operation", wireType)
+			}
+			m.Operation = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTransaction
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.Operation |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 7:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field RequestedSchemeID", wireType)
+			}
+			m.RequestedSchemeID = 0
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTransaction
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				m.RequestedSchemeID |= uint32(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+		case 8:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field RequestedPublicKey", wireType)
+			}
+			var byteLen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTransaction
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				byteLen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if byteLen < 0 {
+				return ErrInvalidLengthTransaction
+			}
+			postIndex := iNdEx + byteLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTransaction
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.RequestedPublicKey = append(m.RequestedPublicKey[:0], dAtA[iNdEx:postIndex]...)
+			if m.RequestedPublicKey == nil {
+				m.RequestedPublicKey = []byte{}
+			}
+			iNdEx = postIndex
+		case 9:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field PossessionSignature", wireType)
+			}
+			var byteLen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTransaction
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				byteLen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if byteLen < 0 {
+				return ErrInvalidLengthTransaction
+			}
+			postIndex := iNdEx + byteLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTransaction
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.PossessionSignature = append(m.PossessionSignature[:0], dAtA[iNdEx:postIndex]...)
+			if m.PossessionSignature == nil {
+				m.PossessionSignature = []byte{}
 			}
 			iNdEx = postIndex
 		default:

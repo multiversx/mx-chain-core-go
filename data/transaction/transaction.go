@@ -58,6 +58,9 @@ func TrimSliceHandler(in []data.TransactionHandler) []data.TransactionHandler {
 
 // GetDataForSigning returns the serialized transaction having an empty signature field
 func (tx *Transaction) GetDataForSigning(encoder data.Encoder, marshaller data.Marshaller, hasher data.Hasher) ([]byte, error) {
+	if tx.Authentication != nil {
+		return nil, ErrAccountAuthenticationRequiresNewPath
+	}
 	if check.IfNil(encoder) {
 		return nil, ErrNilEncoder
 	}
@@ -138,6 +141,9 @@ func (tx *Transaction) HasOptionHashSignSet() bool {
 
 // CheckIntegrity checks for not nil fields and negative value
 func (tx *Transaction) CheckIntegrity() error {
+	if tx.Authentication != nil {
+		return ErrAccountAuthenticationRequiresNewPath
+	}
 	if tx.Signature == nil {
 		return data.ErrNilSignature
 	}
