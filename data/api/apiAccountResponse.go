@@ -13,4 +13,13 @@ type AccountResponse struct {
 	DeveloperReward string            `json:"developerReward"`
 	OwnerAddress    string            `json:"ownerAddress"`
 	Pairs           map[string]string `json:"pairs,omitempty"`
+
+	Authentication *AccountAuthenticationResponse `json:"authentication,omitempty"`
+}
+
+// AccountAuthenticationResponse describes the key registered at the queried block.
+type AccountAuthenticationResponse struct {
+	PolicyVersion uint64 `json:"policyVersion,string"`
+	SchemeID      uint32 `json:"schemeID"`
+	KeyCommitment string `json:"keyCommitment"`
 }

@@ -67,7 +67,9 @@ func TestAccountAuthenticationWireVectors(t *testing.T) {
 			encoded, err := tx.Marshal()
 			require.NoError(t, err)
 			require.Equal(t, accountHex(t, v.Wire), encoded)
-			tx.Authentication.Signature = nil
+			require.Len(t, encoded, tx.Size())
+			tx.Signature = nil
+			require.ErrorIs(t, tx.CheckAccountAuthenticationIntegrity(), ErrInvalidAccountAuthentication)
 			tx.Authentication.PossessionSignature = nil
 			encoded, err = tx.Marshal()
 			require.NoError(t, err)
@@ -79,6 +81,20 @@ func TestAccountAuthenticationWireVectors(t *testing.T) {
 			require.ErrorIs(t, tx.CheckAccountAuthenticationIntegrity(), ErrInvalidAccountAuthentication)
 		})
 	}
+}
+
+func TestAccountAuthenticationRejectsNonNumericOperation(t *testing.T) {
+	t.Parallel()
+
+	const operationField = 5
+	tx := accountVectorTransaction(t, loadAccountWireVectors(t)[0])
+	envelope, err := tx.Authentication.Marshal()
+	require.NoError(t, err)
+	envelope = protowire.AppendTag(envelope, operationField, protowire.BytesType)
+	envelope = protowire.AppendBytes(envelope, tx.Signature)
+
+	var decoded AccountAuthentication
+	require.Error(t, decoded.Unmarshal(envelope))
 }
 
 func TestAccountAuthenticationBindsTransactionFields(t *testing.T) {
@@ -103,7 +119,6 @@ func TestAccountAuthenticationBindsTransactionFields(t *testing.T) {
 		{"guardian_signature", func(tx *Transaction) { tx.GuardianSignature = []byte{1} }},
 		{"relayer", func(tx *Transaction) { tx.RelayerAddr = make([]byte, 32) }},
 		{"relayer_signature", func(tx *Transaction) { tx.RelayerSignature = []byte{1} }},
-		{"legacy_signature", func(tx *Transaction) { tx.Signature = []byte{1} }},
 		{"format_version", func(tx *Transaction) { tx.Authentication.FormatVersion++ }},
 		{"policy_version", func(tx *Transaction) { tx.Authentication.PolicyVersion++ }},
 		{"scheme", func(tx *Transaction) { tx.Authentication.SchemeID++ }},
@@ -137,7 +152,6 @@ func TestAccountAuthenticationBounds(t *testing.T) {
 		{"transaction_version", func(tx *Transaction) { tx.Version++ }},
 		{"format_version", func(tx *Transaction) { tx.Authentication.FormatVersion++ }},
 		{"options", func(tx *Transaction) { tx.Options = 1 }},
-		{"legacy_signature", func(tx *Transaction) { tx.Signature = []byte{1} }},
 		{"guardian_address", func(tx *Transaction) { tx.GuardianAddr = make([]byte, 32) }},
 		{"guardian_signature", func(tx *Transaction) { tx.GuardianSignature = []byte{1} }},
 		{"relayer_address", func(tx *Transaction) { tx.RelayerAddr = make([]byte, 32) }},
@@ -146,7 +160,7 @@ func TestAccountAuthenticationBounds(t *testing.T) {
 		{"empty_key", func(tx *Transaction) { tx.Authentication.PublicKey = nil }},
 		{"large_key", func(tx *Transaction) { tx.Authentication.PublicKey = make([]byte, MaxAccountAuthenticationKeyBytes+1) }},
 		{"large_signature", func(tx *Transaction) {
-			tx.Authentication.Signature = make([]byte, MaxAccountAuthenticationSignatureBytes+1)
+			tx.Signature = make([]byte, MaxAccountAuthenticationSignatureBytes+1)
 		}},
 		{"large_target_key", func(tx *Transaction) {
 			tx.Authentication.RequestedPublicKey = make([]byte, MaxAccountAuthenticationKeyBytes+1)
@@ -239,7 +253,7 @@ func TestAccountAuthenticationMaximumFields(t *testing.T) {
 	t.Parallel()
 	tx := accountVectorTransaction(t, loadAccountWireVectors(t)[0])
 	tx.Authentication.PublicKey = make([]byte, MaxAccountAuthenticationKeyBytes)
-	tx.Authentication.Signature = make([]byte, MaxAccountAuthenticationSignatureBytes)
+	tx.Signature = make([]byte, MaxAccountAuthenticationSignatureBytes)
 	tx.Data = make([]byte, MaxAccountAuthenticationDataBytes)
 	tx.ChainID = make([]byte, 32)
 	tx.SndUserName = make([]byte, core.MaxUserNameLength)

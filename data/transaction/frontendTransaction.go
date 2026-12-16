@@ -19,4 +19,18 @@ type FrontendTransaction struct {
 	GuardianSignature string `json:"guardianSignature,omitempty"`
 	RelayerAddr       string `json:"relayer,omitempty"`
 	RelayerSignature  string `json:"relayerSignature,omitempty"`
+
+	Authentication *FrontendAccountAuthentication `json:"authentication,omitempty"`
+}
+
+// FrontendAccountAuthentication describes how to verify the transaction's top-level signature.
+type FrontendAccountAuthentication struct {
+	FormatVersion       uint32 `json:"formatVersion"`
+	PolicyVersion       uint64 `json:"policyVersion,string"`
+	SchemeID            uint32 `json:"schemeID"`
+	PublicKey           string `json:"publicKey"`
+	Operation           uint32 `json:"operation"`
+	RequestedSchemeID   uint32 `json:"requestedSchemeID,omitempty"`
+	RequestedPublicKey  string `json:"requestedPublicKey,omitempty"`
+	PossessionSignature string `json:"possessionSignature,omitempty"`
 }

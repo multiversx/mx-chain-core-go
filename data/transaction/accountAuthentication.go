@@ -93,7 +93,8 @@ func (tx *Transaction) checkAccountAuthentication(requireSignatures bool) error 
 	auth := tx.Authentication
 	if auth.FormatVersion != AccountAuthenticationFormatVersion || auth.SchemeID == 0 ||
 		len(auth.PublicKey) == 0 || len(auth.PublicKey) > MaxAccountAuthenticationKeyBytes ||
-		len(auth.Signature) > MaxAccountAuthenticationSignatureBytes ||
+		len(tx.Signature) > MaxAccountAuthenticationSignatureBytes ||
+		(requireSignatures && len(tx.Signature) == 0) ||
 		len(auth.PossessionSignature) > MaxAccountAuthenticationSignatureBytes ||
 		len(auth.RequestedPublicKey) > MaxAccountAuthenticationKeyBytes {
 		return ErrInvalidAccountAuthentication
@@ -104,16 +105,13 @@ func (tx *Transaction) checkAccountAuthentication(requireSignatures bool) error 
 	if err := tx.checkAccountAuthenticationOperation(requireSignatures); err != nil {
 		return err
 	}
-	if (requireSignatures && len(auth.Signature) == 0) || tx.Size() > MaxAccountAuthenticationTransactionBytes {
+	if tx.Size() > MaxAccountAuthenticationTransactionBytes {
 		return ErrInvalidAccountAuthentication
 	}
 	return nil
 }
 
 func (tx *Transaction) checkAccountAuthenticationFields() error {
-	if len(tx.Signature) != 0 {
-		return ErrInvalidAccountAuthentication
-	}
 	if len(tx.GuardianAddr) != 0 || len(tx.GuardianSignature) != 0 {
 		return ErrInvalidAccountAuthentication
 	}
@@ -159,8 +157,9 @@ func (tx *Transaction) AccountAuthenticationSigningData() ([]byte, []byte, error
 		return nil, nil, err
 	}
 	unsigned := *tx
+	unsigned.Signature = nil
 	auth := *tx.Authentication
-	auth.Signature, auth.PossessionSignature = nil, nil
+	auth.PossessionSignature = nil
 	unsigned.Authentication = &auth
 	encoded, err := unsigned.Marshal()
 	if err != nil {
