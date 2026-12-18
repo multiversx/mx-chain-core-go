@@ -26,7 +26,6 @@ type FrontendTransaction struct {
 // FrontendAccountAuthentication describes how to verify the transaction's top-level signature.
 type FrontendAccountAuthentication struct {
 	FormatVersion       uint32 `json:"formatVersion"`
-	PolicyVersion       uint64 `json:"policyVersion,string"`
 	SchemeID            uint32 `json:"schemeID"`
 	PublicKey           string `json:"publicKey"`
 	Operation           uint32 `json:"operation"`

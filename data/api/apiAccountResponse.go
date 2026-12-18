@@ -14,12 +14,11 @@ type AccountResponse struct {
 	OwnerAddress    string            `json:"ownerAddress"`
 	Pairs           map[string]string `json:"pairs,omitempty"`
 
-	Authentication *AccountAuthenticationResponse `json:"authentication,omitempty"`
+	Authentication []AccountAuthenticationResponse `json:"authentication,omitempty"`
 }
 
-// AccountAuthenticationResponse describes the key registered at the queried block.
+// AccountAuthenticationResponse describes one stored scheme commitment, oldest first in the response.
 type AccountAuthenticationResponse struct {
-	PolicyVersion uint64 `json:"policyVersion,string"`
 	SchemeID      uint32 `json:"schemeID"`
 	KeyCommitment string `json:"keyCommitment"`
 }

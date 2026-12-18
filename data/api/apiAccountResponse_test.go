@@ -2,7 +2,6 @@ package api_test
 
 import (
 	"encoding/json"
-	"math"
 	"testing"
 
 	"github.com/multiversx/mx-chain-core-go/data/api"
@@ -19,14 +18,15 @@ func TestAccountResponseAuthenticationJSON(t *testing.T) {
 		`"rootHash":null,"codeMetadata":null,"developerReward":"","ownerAddress":""}`
 	require.Equal(t, legacy, string(encoded))
 
-	account.Authentication = &api.AccountAuthenticationResponse{
-		PolicyVersion: math.MaxUint64, SchemeID: 2, KeyCommitment: "abcd",
+	account.Authentication = []api.AccountAuthenticationResponse{
+		{SchemeID: 2, KeyCommitment: "abcd"},
+		{SchemeID: 3, KeyCommitment: "cdef"},
 	}
 	encoded, err = json.Marshal(account)
 	require.NoError(t, err)
 	var response map[string]json.RawMessage
 	require.NoError(t, json.Unmarshal(encoded, &response))
-	require.JSONEq(t, `{"policyVersion":"18446744073709551615","schemeID":2,"keyCommitment":"abcd"}`,
+	require.JSONEq(t, `[{"schemeID":2,"keyCommitment":"abcd"},{"schemeID":3,"keyCommitment":"cdef"}]`,
 		string(response["authentication"]))
 	var decoded api.AccountResponse
 	require.NoError(t, json.Unmarshal(encoded, &decoded))

@@ -86,7 +86,7 @@ func TestAccountAuthenticationWireVectors(t *testing.T) {
 func TestAccountAuthenticationRejectsNonNumericOperation(t *testing.T) {
 	t.Parallel()
 
-	const operationField = 5
+	const operationField = 4
 	tx := accountVectorTransaction(t, loadAccountWireVectors(t)[0])
 	envelope, err := tx.Authentication.Marshal()
 	require.NoError(t, err)
@@ -120,7 +120,6 @@ func TestAccountAuthenticationBindsTransactionFields(t *testing.T) {
 		{"relayer", func(tx *Transaction) { tx.RelayerAddr = make([]byte, 32) }},
 		{"relayer_signature", func(tx *Transaction) { tx.RelayerSignature = []byte{1} }},
 		{"format_version", func(tx *Transaction) { tx.Authentication.FormatVersion++ }},
-		{"policy_version", func(tx *Transaction) { tx.Authentication.PolicyVersion++ }},
 		{"scheme", func(tx *Transaction) { tx.Authentication.SchemeID++ }},
 		{"public_key", func(tx *Transaction) { tx.Authentication.PublicKey[0] ^= 1 }},
 		{"operation", func(tx *Transaction) { tx.Authentication.Operation ^= 3 }},

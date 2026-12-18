@@ -3,7 +3,6 @@ package transaction_test
 import (
 	"encoding/hex"
 	"encoding/json"
-	"math"
 	"math/big"
 	"testing"
 
@@ -52,10 +51,10 @@ func TestFrontendTransactionAuthenticationJSON(t *testing.T) {
 		{
 			name: "normal",
 			auth: &transaction.FrontendAccountAuthentication{
-				FormatVersion: 1, PolicyVersion: math.MaxUint64, SchemeID: 2,
+				FormatVersion: 1, SchemeID: 2,
 				PublicKey: "bb", Operation: transaction.AccountOperationNormal,
 			},
-			want: base + `,"authentication":{"formatVersion":1,"policyVersion":"18446744073709551615",` +
+			want: base + `,"authentication":{"formatVersion":1,` +
 				`"schemeID":2,"publicKey":"bb","operation":1}}`,
 		},
 		{
@@ -64,7 +63,7 @@ func TestFrontendTransactionAuthenticationJSON(t *testing.T) {
 				FormatVersion: 1, SchemeID: 1, PublicKey: "bb", Operation: transaction.AccountOperationUpdate,
 				RequestedSchemeID: 2, RequestedPublicKey: "cc", PossessionSignature: "dd",
 			},
-			want: base + `,"authentication":{"formatVersion":1,"policyVersion":"0","schemeID":1,"publicKey":"bb",` +
+			want: base + `,"authentication":{"formatVersion":1,"schemeID":1,"publicKey":"bb",` +
 				`"operation":2,"requestedSchemeID":2,"requestedPublicKey":"cc","possessionSignature":"dd"}}`,
 		},
 	} {

@@ -37,11 +37,10 @@ message Transaction {
 
 message AccountAuthentication {
     uint32 FormatVersion = 1 [(gogoproto.jsontag) = "formatVersion"];
-    uint64 PolicyVersion = 2 [(gogoproto.jsontag) = "policyVersion"];
-    uint32 SchemeID = 3 [(gogoproto.jsontag) = "schemeID"];
-    bytes PublicKey = 4 [(gogoproto.jsontag) = "publicKey"];
-    uint32 Operation = 5 [(gogoproto.jsontag) = "operation"];
-    uint32 RequestedSchemeID = 6 [(gogoproto.jsontag) = "requestedSchemeID,omitempty"];
-    bytes RequestedPublicKey = 7 [(gogoproto.jsontag) = "requestedPublicKey,omitempty"];
-    bytes PossessionSignature = 8 [(gogoproto.jsontag) = "possessionSignature,omitempty"];
+    uint32 SchemeID = 2 [(gogoproto.jsontag) = "schemeID"];
+    bytes PublicKey = 3 [(gogoproto.jsontag) = "publicKey"];
+    uint32 Operation = 4 [(gogoproto.jsontag) = "operation"];
+    uint32 RequestedSchemeID = 5 [(gogoproto.jsontag) = "requestedSchemeID,omitempty"];
+    bytes RequestedPublicKey = 6 [(gogoproto.jsontag) = "requestedPublicKey,omitempty"];
+    bytes PossessionSignature = 7 [(gogoproto.jsontag) = "possessionSignature,omitempty"];
 }
