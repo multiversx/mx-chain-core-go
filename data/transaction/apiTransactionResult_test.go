@@ -29,3 +29,27 @@ func TestCostResponseStructure(t *testing.T) {
 	require.True(t, ok)
 	require.Equal(t, uint64(10000), uint64(gasUnitsFloat))
 }
+
+func TestApiTransactionResultAuthenticationJSON(t *testing.T) {
+	t.Parallel()
+
+	const base = `{"type":"normal","nonce":7,"round":11,"epoch":3,"signature":"aa",` +
+		`"sourceShard":0,"destinationShard":0,"options":0`
+	for _, tc := range []struct {
+		name string
+		want string
+	}{
+		{"legacy", base + `}`},
+		{"payment", base + `,"authentication":{"formatVersion":1,"schemeID":2,"publicKey":"bb","operation":1}}`},
+		{"registration", base + `,"authentication":{"formatVersion":1,"schemeID":1,"publicKey":"bb",` +
+			`"operation":2,"requestedSchemeID":2,"requestedPublicKey":"cc","possessionSignature":"dd"}}`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var result ApiTransactionResult
+			require.NoError(t, json.Unmarshal([]byte(tc.want), &result))
+			encoded, err := json.Marshal(result)
+			require.NoError(t, err)
+			require.JSONEq(t, tc.want, string(encoded))
+		})
+	}
+}

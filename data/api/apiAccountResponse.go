@@ -13,4 +13,12 @@ type AccountResponse struct {
 	DeveloperReward string            `json:"developerReward"`
 	OwnerAddress    string            `json:"ownerAddress"`
 	Pairs           map[string]string `json:"pairs,omitempty"`
+
+	Authentication []AccountAuthenticationResponse `json:"authentication,omitempty"`
+}
+
+// AccountAuthenticationResponse describes one stored scheme commitment, oldest first in the response.
+type AccountAuthenticationResponse struct {
+	SchemeID      uint32 `json:"schemeID"`
+	KeyCommitment string `json:"keyCommitment"`
 }

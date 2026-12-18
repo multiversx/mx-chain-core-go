@@ -18,7 +18,8 @@ const (
 	// UserNameChanged is the location of the bit that represents the UserNameChanged change
 	UserNameChanged = uint32(64)
 	// CodeMetadataChanged is the location of the bit that represents the CodeMetadataChanged change
-	CodeMetadataChanged = uint32(128)
+	CodeMetadataChanged          = uint32(128)
+	AccountAuthenticationChanged = uint32(256)
 )
 
 // AddAccountChange adds a change to the current changes and returns the updated changes
